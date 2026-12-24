@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Santa Workshop — RabbitMQ",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Воркшоп «Почта подарков»: сначала синхронно, потом асинхронно через RabbitMQ"
+  },
+  "item": [
+    {
+      "name": "1. Синхронно",
+      "item": [
+        {
+          "name": "Заказ — sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childName\": \"Алия\",\n  \"city\": \"Алматы\",\n  \"gift\": \"Санки\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/sync/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "sync",
+                "orders"
+              ]
+            },
+            "description": "Ответ придёт через ~2 сек: order-service ждёт notification-service. Выключите notification-service и повторите — получите 503."
+          }
+        },
+        {
+          "name": "Заказ без города — sync",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childName\": \"Тимур\",\n  \"city\": \"\",\n  \"gift\": \"Ноутбук\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/sync/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "sync",
+                "orders"
+              ]
+            },
+            "description": "notification-service отклонит письмо — 400."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Асинхронно (RabbitMQ)",
+      "item": [
+        {
+          "name": "Заказ — async",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childName\": \"Алия\",\n  \"city\": \"Алматы\",\n  \"gift\": \"Санки\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/async/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "async",
+                "orders"
+              ]
+            },
+            "description": "Ответ 202 сразу. Отправьте 5–10 раз подряд и смотрите очередь в http://localhost:15672 → Queues."
+          }
+        },
+        {
+          "name": "Заказ без города — async (уйдёт в DLQ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"childName\": \"Тимур\",\n  \"city\": \"\",\n  \"gift\": \"Ноутбук\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/async/orders",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "async",
+                "orders"
+              ]
+            },
+            "description": "Слушатель отклонит письмо — оно окажется в santa.notifications.dlq."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Напрямую в notification-service",
+      "item": [
+        {
+          "name": "Уведомление напрямую",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"manual-1\",\n  \"childName\": \"Алия\",\n  \"city\": \"Алматы\",\n  \"gift\": \"Санки\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/notifications",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "api",
+                "notifications"
+              ]
+            },
+            "description": "Так order-service вызывает notification-service в синхронном варианте."
+          }
+        }
+      ]
+    }
+  ]
+}

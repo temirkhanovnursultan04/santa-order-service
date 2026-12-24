@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: santa-order-service
+  # Подключение к RabbitMQ (порт 5672 — для приложений, 15672 — веб-панель)
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:santa}
+    password: ${RABBIT_PASSWORD:santa}
+
+server:
+  port: 8080
+
+app:
+  # Куда ходить в синхронном варианте
+  notification-service:
+    url: ${NOTIFICATION_URL:http://localhost:8081}

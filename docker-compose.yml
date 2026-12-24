@@ -1,0 +1,21 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management          # RabbitMQ + веб-панель (management plugin)
+    container_name: santa-rabbitmq
+    hostname: santa-rabbitmq              # фиксируем имя узла, чтобы данные не терялись между перезапусками
+    ports:
+      - "5672:5672"                       # AMQP — сюда подключаются приложения
+      - "15672:15672"                     # веб-панель: http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: santa
+      RABBITMQ_DEFAULT_PASS: santa
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq   # durable-очереди и persistent-сообщения переживут перезапуск
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rabbitmq-data:
